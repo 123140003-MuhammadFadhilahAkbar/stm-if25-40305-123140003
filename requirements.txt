@@ -1,0 +1,16 @@
+# Requirements — Tugas STM IF25-40305 (Pertemuan 02: Audio & Noise Statis)
+# Dibuat dari venv uv (.venv, Python 3.12).
+#
+# Cara install dalam satu langkah:
+# uv pip install -r requirements.txt
+#
+# Pin versi = versi terverifikasi saat notebook dijalankan.
+
+numpy==2.5.3
+scipy==1.18.1
+librosa==1.0.0
+soundfile==0.14.0
+matplotlib==3.11.1
+
+# --- dependensi kernel (biar Jupyter/VSCode bisa pakai venv ini) ---
+ipykernel==7.3.0

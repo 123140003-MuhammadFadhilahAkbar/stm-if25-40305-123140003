@@ -1,0 +1,32 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ---- Virtual environment ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Notebook ----
+.ipynb_checkpoints/
+
+# ---- Jupyter ----
+.ipython/
+.ipynb/metadata
+
+# ---- Data / audio cache (regenerable) ----
+# (audio hasil dihasilkan ulang oleh notebook, jangan di-commit kalau besar;
+#  hapus 3 baris ini kalau memang mau menyertakan file wav di repo)
+*.tmp
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- Logs ----
+*.log
