@@ -18,7 +18,13 @@
  *  2. Kalau graph tetap error, landmarker dibuat ulang otomatis (maks 3x).
  */
 
-const MODEL = '../assets/pose_landmarker_lite.task';
+const MODEL_NAME = 'pose_landmarker_lite.task';
+
+// Basis aset ABSOLUT terhadap halaman. Wajib absolut: FilesetResolver
+// menyisipkan <script> ke halaman dan model di-fetch dari halaman, sehingga
+// path relatif '../assets' salah saat aplikasi tidak di akar situs
+// (mis. GitHub Pages /repo/03_respiratory_tracking/).
+const aset = new URL('assets/', document.baseURI).href;
 
 let landmarker = null;
 let loading = null;
@@ -30,7 +36,7 @@ let Ctor = null;
 
 export const POSE = { L_SHOULDER: 11, R_SHOULDER: 12 };
 
-export const META = { model: MODEL };
+export const META = { model: MODEL_NAME };
 
 /**
  * Muat modul MediaPipe dari folder lokal (./assets/), bukan CDN.
@@ -42,15 +48,15 @@ export function load(onStatus = () => {}) {
 
   loading = (async () => {
     onStatus('memuat MediaPipe…');
-    const mod = await import('../assets/vision_bundle.mjs');
+    const mod = await import(aset + 'vision_bundle.mjs');
     Ctor = mod.PoseLandmarker;
 
     onStatus('menyiapkan WASM…');
-    filesetCache = await mod.FilesetResolver.forVisionTasks('../assets/wasm');
+    filesetCache = await mod.FilesetResolver.forVisionTasks(aset + 'wasm');
 
     onStatus('memuat model pose…');
     landmarker = await Ctor.createFromOptions(filesetCache, {
-      baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' },
+      baseOptions: { modelAssetPath: aset + MODEL_NAME, delegate: 'GPU' },
       runningMode: 'VIDEO',
       numPoses: 1,
       minPoseDetectionConfidence: 0.5,
@@ -76,7 +82,7 @@ async function recover() {
   lastTs = 0;
   try {
     landmarker = await Ctor.createFromOptions(filesetCache, {
-      baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' },
+      baseOptions: { modelAssetPath: aset + MODEL_NAME, delegate: 'GPU' },
       runningMode: 'VIDEO',
       numPoses: 1,
     });
