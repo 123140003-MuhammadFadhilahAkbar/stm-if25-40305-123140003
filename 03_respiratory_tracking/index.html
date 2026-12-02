@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelacakan Napas dari Gerak Bahu</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h1>Pelacakan Napas dari Gerak Bahu</h1>
+  <p class="sub">Tugas 3 — IF25-40305 Sistem Teknologi Multimedia · Muhammad Fadhilah Akbar (123140003)</p>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="video-wrap">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="hint" class="hint">
+        Duduk tegak menghadap kamera, jarak sekitar satu lengan, kedua bahu terlihat.
+        Cahaya dari depan, bukan dari belakang. Angka pertama muncul setelah ±40 detik.
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="btnStart" class="primary">Nyalakan kamera</button>
+      <button id="btnStop" disabled>Berhenti</button>
+      <span class="spacer"></span>
+      <button id="btnA" class="tab">A · Klasik</button>
+      <button id="btnB" class="tab active">B · Pose</button>
+    </div>
+
+    <div class="progress" id="progressBar" hidden>
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <p id="trackerNote" class="note"></p>
+    <p id="loadNote" class="note load"></p>
+  </section>
+
+  <section class="panel">
+    <div class="reading">
+      <div class="rpm" id="rpm">--</div>
+      <div class="rpm-unit">napas / menit</div>
+      <div class="status" id="status">menyiapkan</div>
+    </div>
+
+    <canvas id="chart" class="chart"></canvas>
+    <p class="caption">Sinyal napas, 30 detik terakhir. Titik oranye = puncak yang terdeteksi.</p>
+
+    <dl class="meta">
+      <div><dt>Metode</dt><dd id="methodName">B · Pose</dd></div>
+      <div><dt>Titik terlacak</dt><dd id="nPts">--</dd></div>
+      <div><dt>FPS</dt><dd id="fps">--</dd></div>
+    </dl>
+
+    <p id="privacy" class="privacy">
+      Video diproses di browser ini dan tidak dikirim ke mana pun, tidak disimpan,
+      dan tidak diunggah. Tidak ada server yang menerima gambar Anda.
+    </p>
+  </section>
+</main>
+
+<details class="panel howto">
+  <summary>Cara pakai &amp; cara kerjanya</summary>
+  <ol>
+    <li>Klik <b>Nyalakan kamera</b>, izinkan akses kamera.</li>
+    <li>Pilih metode. <b>B · Pose</b> langsung jalan. <b>A · Klasik</b> minta Anda
+        mengeklik bahu kiri lalu bahu kanan pada gambar kamera.</li>
+    <li>Tunggu ±40 detik. Angka pertama muncul setelah data cukup; sebelum itu
+        status menunjukkan "mengumpulkan data" dan bilah progres berjalan.
+        Angka belum lebih awal karena jendela pengamatan memang butuh
+        rentang selama itu.</li>
+    <li>Angka adalah rata-rata 25 detik terakhir. Perubahan pola napas baru
+        terlihat beberapa detik kemudian — ini bukan alat medis.</li>
+    <li>Bandingkan metode A dan B. Mengganti metode mengosongkan data, karena
+        sinyal kedua metode tidak dicampur.</li>
+  </ol>
+  <p class="caption">
+    Aplikasi mengukur naik-turun kedua bahu, mengubahnya menjadi satu sinyal,
+    lalu menghitung berapa kali sinyal itu memuncak per menit.
+  </p>
+</details>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
