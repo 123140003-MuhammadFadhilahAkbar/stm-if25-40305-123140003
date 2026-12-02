@@ -9,7 +9,7 @@ model) dan **B pose** (MediaPipe Pose Landmarker).
 
 | | |
 |---|---|
-| URL aplikasi | *(diisi setelah deploy)* |
+| URL aplikasi | **https://123140003-muhammadfadhilahakbar.github.io/stm-if25-40305-123140003/03_respiratory_tracking/** |
 | Jalan lokal | klik dua kali `jalankan-lokal.bat` → `http://localhost:8765/` |
 | Video demo | [Muhammad Fadhilah Akbar - 123140003](https://drive.google.com/file/d/1OKCgL8c4VtusRv6yMrEUkvfqou5Tsatw/view?usp=sharing) |
 
