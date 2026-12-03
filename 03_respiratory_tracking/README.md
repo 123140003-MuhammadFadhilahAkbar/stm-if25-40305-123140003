@@ -351,7 +351,7 @@ diharapkan.
 5. **Semua hasil tampaknya ikut dipengaruhi cara pengambilan data**, bukan hanya
    oleh algoritma. Karena satu buffer berisi 41 detik sekaligus, satu gerakan
    kecil di tengah pengumpulan akan memengaruhi seluruh 25 detik yang dianalisis.
-   Saran cara mengambil data ada di bagian 4.5c.
+   Saran cara mengambil data ada di bagian 4.5d.
 
 6. **Ini bukan hasil yang bisa disebut akurat.** Galat 2,4 sampai 3,5
    napas/menit berarti aplikasi masih memberi gambaran kasar, bukan angka yang
@@ -417,7 +417,46 @@ Karena buffer berisi 41 detik data sekaligus, **satu gerakan kecil di tengah
 pengumpulan akan memengaruhi seluruh 25 detik yang dianalisis**, bukan hanya
 sesaat. Inilah sebabnya hasil uji bisa berbeda cukup jauh antar percobaan.
 
-#### c. Saran cara mengambil data
+#### c. Kenapa titik Metode A hilang saat bergerak cepat
+
+Ini terlihat langsung saat pengujian: pada Metode A, kalau badan digerakkan cepat,
+banyak titik lacak hilang. Penyebabnya bisa ditunjuk di kode (`js/trackerA.js`):
+
+| Ambang | Nilai | Arti |
+|---|---|---|
+| Level piramida | 3 | pergeseran yang bisa ditangani hanya sekitar 28 piksel per frame |
+| Jendela LK | radius 7 piksel (15x15) | area pembanding di sekitar titik |
+| Ambang tekstur `minEig` | 1e-4 | titik di area polos langsung ditolak |
+| Ambang galat `maxErr` | 800 | titik dengan galat besar dibuang |
+| Titik minimum | 3 dari 15 | di bawah ini dianggap gagal, alasan "titik lacak hilang" |
+
+Mekanismenya seperti ini. Lucas-Kanade mencari titik yang **sama** di frame
+berikutnya dengan membandingkan tekstur di sekitar titik. Kalau badan bergerak
+cepat, ada dua hal yang terjadi sekaligus:
+
+1. **Pergeseran melebihi jangkauan piramida.** Tiga level piramida menangani
+   pergeseran sekitar 28 piksel per frame. Gerakan cepat melewati itu, sehingga
+   titik keluar dari jangkauan pencarian.
+2. **Tekstur di sekitar titik berubah.** Saat badan bergerak, bayangan ikut
+   bergeser dan kerutan baju berubah. Tekstur yang tadinya cocok jadi tidak
+   cocok lagi, sehingga galatnya melewati `maxErr` dan titik dibuang.
+
+Karena hanya 3 dari 15 titik yang perlu bertahan, aplikasi tidak langsung
+berhenti. Tetapi kalau gerakannya cukup cepat, titik yang bertahan kurang dari 3
+dan status berubah menjadi "titik lacak hilang". Setelah itu grid disusun ulang
+di area semula, dan buffer perlu diisi lagi.
+
+Sebagai pembanding, Metode B tidak mengalami ini. Ia tidak mencari titik yang
+sama, melainkan membaca letak landmark dari model, jadi gerakan cepat tidak
+membuat titik hilang. Yang bisa terjadi adalah landmark-nya kurang yakin
+(ambang keyakinan 0,5), dan itu hanya butuh satu frame untuk pulih.
+
+**Kesimpulan untuk crosscheck:** hilangnya titik pada Metode A bukan bug,
+melainkan batas dari cara kerja optical flow. Semakin cepat gerakan, semakin
+besar pergeseran antar frame, dan semakin besar kemungkinan titik keluar dari
+jangkauan pencarian.
+
+#### d. Saran cara mengambil data
 
 Supaya hasil bisa dibandingkan dan diulang:
 
@@ -565,6 +604,7 @@ sementara median tetap di bawah 0,5. Ini alasan memakai median.
 | Metode B selalu membaca lebih rendah (bias -2,43) | dugaan: puncak hilang di awal window saat fps rendah | angka perlu dikoreksi manual bila dipakai |
 | Sampel hanya 3 pengukuran per metode, 1 orang, 1 kamera | waktu dan kesempatan terbatas | belum bisa disebut tervalidasi |
 | Metode A sangat sensitif terhadap perubahan kecil | pelacakan titik bergantung tekstur; amplitudo napas hanya sekitar 2 px | geseran badan, kerutan baju, atau bayangan bisa merusak angka |
+| Titik Metode A hilang saat bergerak cepat | jangkauan piramida hanya sekitar 28 px per frame, dan tekstur berubah | status "titik lacak hilang", buffer harus diisi ulang |
 | Hasil sangat bergantung cara pengambilan data | buffer 41 detik sekaligus; satu gerakan memengaruhi seluruh window | angka bisa berbeda jauh antar percobaan walau orangnya sama |
 | Belum diuji pada kondisi cahaya berbeda | pengujian hanya di satu ruangan | belum diketahui batas terang atau gelapnya |
 
