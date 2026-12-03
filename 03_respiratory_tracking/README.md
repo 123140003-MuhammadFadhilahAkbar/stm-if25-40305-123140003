@@ -451,10 +451,11 @@ sama, melainkan membaca letak landmark dari model, jadi gerakan cepat tidak
 membuat titik hilang. Yang bisa terjadi adalah landmark-nya kurang yakin
 (ambang keyakinan 0,5), dan itu hanya butuh satu frame untuk pulih.
 
-**Yang terlihat saat pengujian:** ketika badan digerakkan cepat, **10 dari 15
-titik hilang**, sehingga hanya 5 titik yang bertahan. Angka itu masih di atas
-batas minimum 3, jadi aplikasi tetap menghitung, tetapi kualitas sinyalnya sudah
-menurun karena hanya tersisa sepertiga titik. Bila gerakan berlanjut, titik yang
+**Yang terlihat saat pengujian:** ketika badan digerakkan cepat, **5 dari 15
+titik hilang**, sehingga 10 titik masih bertahan. Angka itu masih jauh di atas
+batas minimum 3, jadi aplikasi tetap menghitung dan hasilnya masih terpakai.
+Meski begitu, hilangnya sepertiga titik menunjukkan bahwa gerakan cepat sudah
+mulai mengganggu pelacakan. Bila gerakan berlanjut lebih cepat, titik yang
 bertahan bisa turun di bawah 3 dan status berubah menjadi "titik lacak hilang".
 
 **Kesimpulan untuk crosscheck:** hilangnya titik pada Metode A bukan bug,
