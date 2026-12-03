@@ -16,7 +16,7 @@ Repositori tugas mata kuliah **IF25-40305 Sistem Teknologi Multimedia**.
 | Pertemuan | Topik | Folder | Status |
 |---|---|---|---|
 | 02 | Analisis Audio dan Noise Statis | [`02_audio_noise_statis/`](02_audio_noise_statis/) | Selesai |
-| 03 | Respiratory Tracking dari Gerak Bahu | [`03_respiratory_tracking/`](03_respiratory_tracking/) | Selesai |
+| 12 | Respiratory Tracking dari Gerak Bahu | [`03_respiratory_tracking/`](03_respiratory_tracking/) | Selesai |
 | … | (tugas pertemuan berikutnya) | - | - |
 
 Daftar ini diperbarui setiap kali ada tugas pertemuan baru.
