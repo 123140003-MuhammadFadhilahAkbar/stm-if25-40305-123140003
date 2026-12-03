@@ -451,6 +451,12 @@ sama, melainkan membaca letak landmark dari model, jadi gerakan cepat tidak
 membuat titik hilang. Yang bisa terjadi adalah landmark-nya kurang yakin
 (ambang keyakinan 0,5), dan itu hanya butuh satu frame untuk pulih.
 
+**Yang terlihat saat pengujian:** ketika badan digerakkan cepat, **10 dari 15
+titik hilang**, sehingga hanya 5 titik yang bertahan. Angka itu masih di atas
+batas minimum 3, jadi aplikasi tetap menghitung, tetapi kualitas sinyalnya sudah
+menurun karena hanya tersisa sepertiga titik. Bila gerakan berlanjut, titik yang
+bertahan bisa turun di bawah 3 dan status berubah menjadi "titik lacak hilang".
+
 **Kesimpulan untuk crosscheck:** hilangnya titik pada Metode A bukan bug,
 melainkan batas dari cara kerja optical flow. Semakin cepat gerakan, semakin
 besar pergeseran antar frame, dan semakin besar kemungkinan titik keluar dari
