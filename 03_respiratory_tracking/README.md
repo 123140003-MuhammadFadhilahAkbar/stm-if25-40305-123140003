@@ -218,7 +218,7 @@ Angka berikut berasal dari simulasi yang kebenarannya sudah diketahui
 biasa. 25 sampel per detik sudah cukup untuk mengamati perubahan sinyal napas,
 sekaligus tidak membebani pemrosesan. Uji menunjukkan FPS 20 sampai 21
 (MediaPipe) maupun 35 yang tidak stabil memberi hasil sama baiknya, dengan
-selisih MAE 0,02 RPM, karena cap waktu tetap dipakai. Lihat bagian 4.1.
+selisih MAE 0,02 RPM, karena cap waktu tetap dipakai. Lihat bagian 4.5.
 
 **Kenapa memakai cap waktu, bukan nomor frame?** Frame kamera tidak datang
 dengan jarak waktu yang benar benar sama. Cap waktu membuat perhitungan memakai
@@ -241,7 +241,7 @@ memengaruhi hasil.
 **Kenapa window 25 detik?** Window (jendela data) yang lebih panjang memberi
 lebih banyak siklus napas sehingga hasilnya lebih stabil, tetapi respons
 terhadap perubahan napas jadi lebih lambat. 25 detik adalah jalan tengahnya. Uji
-pada bagian 4.2 menunjukkan window 15 dan 20 detik gagal untuk napas lambat.
+pada bagian 4.6 menunjukkan window 15 dan 20 detik gagal untuk napas lambat.
 
 **Kenapa angka pertama butuh sekitar 40 detik?** Karena buffer 41 detik harus
 terisi lebih dulu (margin 8 ditambah window 25 ditambah margin 8). Selama
@@ -288,23 +288,74 @@ angka yang belum sah.
 ## 4. Hasil uji mandiri
 
 Diukur dengan menghitung napas sendiri selama 1 menit sambil aplikasi berjalan.
-Mulai menghitung **setelah** status berubah menjadi *siap*.
+Hitungan dimulai **setelah** status berubah menjadi *siap*, dan angka aplikasi
+dibaca pada menit yang sama.
 
-| Metode | Napas lambat | Napas cepat |
+### 4.1 Hasil per pengukuran
+
+| No | Metode | Hitungan manual | Angka aplikasi | Selisih | Galat |
+|---|---|---|---|---|---|
+| 1 | B · Pose | 15 | 12,8 | -2,2 | 2,2 |
+| 2 | B · Pose | 16 | 13,6 | -2,4 | 2,4 |
+| 3 | B · Pose | 25 (cepat) | 22,3 | -2,7 | 2,7 |
+| 4 | A · Klasik | 14 | 9,3 | -4,7 | 4,7 |
+| 5 | A · Klasik | 15 | 12,4 | -2,6 | 2,6 |
+| 6 | A · Klasik | 26 (cepat) | 29,1 | +3,1 | 3,1 |
+
+### 4.2 Ringkasan galat
+
+| Ukuran | B · Pose | A · Klasik |
 |---|---|---|
-| **B · Pose** (MediaPipe) | 18 | 28–29 |
-| **A · Klasik** (Lucas-Kanade) | 17 | 26–27 |
+| **Galat rata rata (MAE)** | **2,43** napas/menit | **3,47** napas/menit |
+| Galat terbesar | 2,7 | 4,7 |
+| Galat relatif | 10,8% sampai 15,0% | 11,9% sampai 33,6% |
+| Arah galat | selalu **kurang** (bias -2,43) | campur (-4,7 lalu -2,6 lalu +3,1) |
 
-Catatan pengukuran:
+**Metode B lebih baik** pada uji ini, baik dari galat rata rata (2,43 melawan
+3,47) maupun dari kestabilan arah galat.
 
-- Hitungan manual penulis pada sesi yang sama berada di kisaran yang sama
-  dengan angka aplikasi untuk kedua metode.
-- Selisih A vs B sekitar **1–2 napas/menit**, dengan A konsisten sedikit lebih
-  rendah pada kedua kecepatan.
-- Angka ini adalah satu sesi pengukuran, bukan rata-rata banyak sesi. Ia cukup
-  untuk menunjukkan aplikasi bekerja, tetapi belum cukup untuk klaim akurasi.
+### 4.3 Yang harus diakui dari hasil ini
 
-### 4.1 Pengaruh FPS
+Bagian ini sengaja ditulis apa adanya, karena hasilnya tidak sebaik yang
+diharapkan.
+
+1. **Kedua metode cenderung membaca lebih rendah daripada hitungan manual**,
+   terutama Metode B yang selalu kurang 2,2 sampai 2,7 sepanjang tiga
+   pengukuran. Arah galat yang selalu sama (bias) menunjukkan ada penyebab
+   sistematis, bukan salah acak.
+
+2. **Dugaan penyebab bias pada Metode B.** MediaPipe berjalan sekitar 20 sampai
+   21 fps, sedangkan Metode A 30 sampai 40 fps. Pada napas cepat, window 25
+   detik hanya memuat sekitar 8 sampai 10 puncak. Bila satu puncak di awal
+   window tidak terdeteksi, median jarak antar puncak menjadi lebih panjang dan
+   RPM terbaca lebih rendah. Ini **dugaan**, belum diuji tersendiri, dan
+   diajukan sebagai kemungkinan yang perlu diperiksa.
+
+3. **Metode A lebih tidak terduga arahnya.** Pada napas 26 per menit ia justru
+   membaca lebih tinggi (29,1), sedangkan pada dua pengukuran lain lebih
+   rendah. Galat terbesarnya 4,7 napas/menit (33,6%), hampir dua kali galat
+   terbesar Metode B.
+
+4. **Ini bukan hasil yang bisa disebut akurat.** Galat 2,4 sampai 3,5
+   napas/menit berarti aplikasi masih memberi gambaran kasar, bukan angka yang
+   layak dipakai untuk penilaian medis.
+
+### 4.4 Batasan klaim
+
+| Klaim | Boleh dikatakan? |
+|---|---|
+| Aplikasi bisa mengukur laju napas | **ya**, angkanya bergerak sesuai tempo napas |
+| Metode B lebih baik daripada Metode A | **ya, pada 3 pengukuran ini** |
+| Galat kedua metode sekitar 2,4 dan 3,5 napas/menit | **ya**, dengan catatan sampel kecil |
+| Aplikasi akurat | **tidak**, sampel hanya 3 dan galatnya masih besar |
+| Metode B sudah tervalidasi | **tidak**, belum diuji pada orang lain atau kondisi cahaya lain |
+| Bisa dipakai untuk keperluan medis | **tidak**, ini aplikasi tugas kuliah |
+
+Catatan sampel: 3 pengukuran per metode, satu orang, satu kamera, satu ruangan.
+Angka ini cukup untuk membandingkan dua metode secara kasar, tetapi **tidak
+cukup** untuk menyimpulkan akurasi alat.
+
+### 4.5 Pengaruh FPS
 
 Saat diuji, Metode B berjalan sekitar **20–21 fps** dan Metode A sekitar
 **30–40 fps dengan FPS tidak stabil**. Pertanyaannya: apakah itu merusak angka?
@@ -332,7 +383,7 @@ Yang perlu dicatat: FPS tidak mempengaruhi **ketelitian**, tetapi mempengaruhi
 napas cepat window 25 detik memuat sedikit puncak. Di situlah batasnya, bukan
 pada ketelitian hitungannya.
 
-### 4.2 Batas kemampuan yang terukur
+### 4.6 Batas kemampuan yang terukur
 
 Diuji pada sinyal dengan kebenaran yang diketahui (`tools/_uji_window_vs_app.py`):
 
@@ -433,7 +484,9 @@ sementara median tetap di bawah 0,5. Ini alasan memakai median.
 | Penanda "kurang stabil" buta terhadap gerakan badan | gerakan badan menghasilkan angka stabil tapi salah | hanya penanda, bukan penjaga validitas |
 | Metode A butuh dua klik | ROI manual | satu langkah tambahan bagi pengguna |
 | FPS sangat rendah (< 12) | sampel sedikit | lebih sering status tidak cukup |
-| Uji mandiri satu sesi | waktu terbatas | belum cukup untuk klaim akurasi |
+| Galat uji mandiri 2,4 (B) dan 3,5 (A) napas/menit | window 25 detik dan puncak yang bisa meleset | masih jauh dari cukup untuk dipakai sebagai alat ukur serius |
+| Metode B selalu membaca lebih rendah (bias -2,43) | dugaan: puncak hilang di awal window saat fps rendah | angka perlu dikoreksi manual bila dipakai |
+| Sampel hanya 3 pengukuran per metode, 1 orang, 1 kamera | waktu dan kesempatan terbatas | belum bisa disebut tervalidasi |
 
 Angka yang dilaporkan di sini berasal dari uji dengan kebenaran yang diketahui
 dan dari satu sesi uji manusia. **Belum ada validasi terhadap alat medis atau
@@ -451,7 +504,7 @@ karena sudah diukur.
 | Dua high-pass berurutan | HP 0,05 + HP 0,10 menghasilkan hampir sama dengan HP 0,10 saja; di pita napas bedanya hanya 0,02 sampai 0,26 dB |
 | Detrend linear | salah bentuk untuk drift yang melengkung/berhenti |
 | Moving average sebagai tahap wajib | band-pass sudah membuang jitter (MA-5 hanya −0,19 dB pada napas tercepat) |
-| Window 15–20 detik | gagal pada napas lambat (tabel 4.2) |
+| Window 15–20 detik | gagal pada napas lambat (tabel 4.6) |
 | Margin 4–6 detik | memperkecil margin menaikkan gagal 14 → 21 → 23 per 100 |
 | Cek kestabilan sebagai penjaga validitas | gerak badan 5 px: galat 2,85 RPM tapi perubahan antar-window hanya 0,29 → terlihat stabil padahal salah |
 | Cek silang FFT sebagai penjaga | 4 dari 4 kasus tumpang tindih; resolusi FFT window 25 s sekitar 2,4 RPM/bin |
@@ -502,7 +555,7 @@ menentukan isi dan bertanggung jawab atas kebenarannya.** Kalau ada pertanyaan
 saat crosscheck, penjelasannya ada pada penulis, bukan pada AI.
 
 Angka pada bagian 4 berasal dari pengukuran penulis sendiri. Angka pada bagian
-4.1, 4.2, dan 5 berasal dari skrip di `tools/` yang bisa dijalankan ulang oleh
+4.5, 4.6, dan 5 berasal dari skrip di `tools/` yang bisa dijalankan ulang oleh
 siapa pun untuk memeriksa kebenarannya.
 
 ---
