@@ -18,12 +18,17 @@ model) dan **B pose** (MediaPipe Pose Landmarker).
 ## 1. Cara pakai
 
 1. Buka aplikasi, klik **Nyalakan kamera**, izinkan akses kamera.
-2. Duduk tegak, jarak sekitar satu lengan, **kedua bahu terlihat**, cahaya dari depan.
+2. Siapkan posisi (ini menentukan hasil, lihat bagian 4.5):
+   - duduk tegak, **tetap di depan kamera** selama pengukuran
+   - jarak sekitar satu lengan, **kedua bahu terlihat penuh**
+   - cahaya dari depan, jangan dari belakang (jendela di belakang membuat bahu gelap)
+   - **jangan bergeser, jangan membungkuk, jangan memiringkan badan** selama 41 detik pengumpulan
 3. Pilih metode:
    - **B · Pose**: langsung jalan, tidak perlu klik apa pun.
    - **A · Klasik**: klik **bahu kiri** lalu **bahu kanan** pada gambar kamera.
-4. Tunggu **±40 detik**. Status berubah dari *mengumpulkan data* menjadi *siap*,
-   bilah progres menunjukkan aplikasi sedang bekerja.
+4. Tunggu **±40 detik** tanpa mengubah posisi. Status berubah dari *mengumpulkan data*
+   menjadi *siap*, bilah progres menunjukkan aplikasi sedang bekerja. Kalau Paduka
+   bergerak saat tahap ini, data yang terkumpul ikut tercemar dan angkanya meleset.
 5. Setelah angka muncul, ia diperbarui tiap 0,5 detik tanpa menunggu lagi.
 
 **Privasi:** seluruh pemrosesan terjadi di browser. Tidak ada frame yang dikirim
@@ -218,7 +223,7 @@ Angka berikut berasal dari simulasi yang kebenarannya sudah diketahui
 biasa. 25 sampel per detik sudah cukup untuk mengamati perubahan sinyal napas,
 sekaligus tidak membebani pemrosesan. Uji menunjukkan FPS 20 sampai 21
 (MediaPipe) maupun 35 yang tidak stabil memberi hasil sama baiknya, dengan
-selisih MAE 0,02 RPM, karena cap waktu tetap dipakai. Lihat bagian 4.5.
+selisih MAE 0,02 RPM, karena cap waktu tetap dipakai. Lihat bagian 4.6.
 
 **Kenapa memakai cap waktu, bukan nomor frame?** Frame kamera tidak datang
 dengan jarak waktu yang benar benar sama. Cap waktu membuat perhitungan memakai
@@ -241,7 +246,7 @@ memengaruhi hasil.
 **Kenapa window 25 detik?** Window (jendela data) yang lebih panjang memberi
 lebih banyak siklus napas sehingga hasilnya lebih stabil, tetapi respons
 terhadap perubahan napas jadi lebih lambat. 25 detik adalah jalan tengahnya. Uji
-pada bagian 4.6 menunjukkan window 15 dan 20 detik gagal untuk napas lambat.
+pada bagian 4.7 menunjukkan window 15 dan 20 detik gagal untuk napas lambat.
 
 **Kenapa angka pertama butuh sekitar 40 detik?** Karena buffer 41 detik harus
 terisi lebih dulu (margin 8 ditambah window 25 ditambah margin 8). Selama
@@ -336,7 +341,19 @@ diharapkan.
    rendah. Galat terbesarnya 4,7 napas/menit (33,6%), hampir dua kali galat
    terbesar Metode B.
 
-4. **Ini bukan hasil yang bisa disebut akurat.** Galat 2,4 sampai 3,5
+4. **Metode A jauh lebih sensitif terhadap perubahan kecil** daripada Metode B.
+   Pelacakan titik pada Metode A bergantung pada tekstur di sekitar titik, dan
+   amplitudo napas hanya sekitar 2 piksel. Karena itu geseran badan sedikit,
+   kerutan baju, atau bayangan yang bergeser bisa sebanding dengan sinyal napas
+   itu sendiri. Pada Metode B, selama bahu masih terbaca model, hasilnya tidak
+   berubah oleh tekstur permukaan.
+
+5. **Semua hasil tampaknya ikut dipengaruhi cara pengambilan data**, bukan hanya
+   oleh algoritma. Karena satu buffer berisi 41 detik sekaligus, satu gerakan
+   kecil di tengah pengumpulan akan memengaruhi seluruh 25 detik yang dianalisis.
+   Saran cara mengambil data ada di bagian 4.5c.
+
+6. **Ini bukan hasil yang bisa disebut akurat.** Galat 2,4 sampai 3,5
    napas/menit berarti aplikasi masih memberi gambaran kasar, bukan angka yang
    layak dipakai untuk penilaian medis.
 
@@ -349,13 +366,73 @@ diharapkan.
 | Galat kedua metode sekitar 2,4 dan 3,5 napas/menit | **ya**, dengan catatan sampel kecil |
 | Aplikasi akurat | **tidak**, sampel hanya 3 dan galatnya masih besar |
 | Metode B sudah tervalidasi | **tidak**, belum diuji pada orang lain atau kondisi cahaya lain |
+| Metode B lebih stabil daripada Metode A | **ya**, terlihat dari arah galat dan reaksi terhadap perubahan kecil |
+| Metode A tahan terhadap gerakan kecil | **tidak**, justru paling sensitif |
+| Hasil sama bila diulang dengan posisi berbeda | **tidak**, cara pengambilan data sangat menentukan |
 | Bisa dipakai untuk keperluan medis | **tidak**, ini aplikasi tugas kuliah |
 
 Catatan sampel: 3 pengukuran per metode, satu orang, satu kamera, satu ruangan.
 Angka ini cukup untuk membandingkan dua metode secara kasar, tetapi **tidak
 cukup** untuk menyimpulkan akurasi alat.
 
-### 4.5 Pengaruh FPS
+### 4.5 Kestabilan metode dan pengaruh cara pengambilan data
+
+Dua hal ini muncul saat pengujian dan penting dicatat, karena memengaruhi
+hasil lebih besar daripada perbedaan parameter filter.
+
+#### a. Metode B lebih stabil, Metode A sangat sensitif
+
+| Yang diamati | B · Pose | A · Klasik |
+|---|---|---|
+| Angka saat didiamkan | bergerak halus, sedikit | sering meloncat |
+| Reaksi terhadap perubahan kecil (geser sedikit, miring, cahaya berubah) | kecil | **besar** |
+| Arah galat | selalu kurang (konsisten) | berubah arah |
+| fps saat diuji | 20 sampai 21 | 30 sampai 40, tidak stabil |
+
+Metode A melacak 15 titik dengan Lucas-Kanade. Bila tekstur di sekitar titik
+berubah sedikit saja (bayangan bergeser, baju berkerut, badan miring), titik
+bisa meleset beberapa piksel. Kesalahan sekecil itu langsung terlihat pada
+sinyal, karena amplitudo napas hanya sekitar 2 piksel. Jadi pada Metode A,
+**gangguan kecil bisa sebanding atau lebih besar daripada sinyal napasnya.**
+
+Metode B tidak melacak titik, tetapi membaca letak landmark tubuh dari model.
+Selama bahu masih terbaca, hasilnya tidak berubah karena tekstur permukaan.
+Itu sebabnya B lebih stabil, meskipun fps-nya lebih rendah.
+
+Kesimpulan praktis: **Metode B lebih cocok dipakai untuk pengukuran**, sedangkan
+Metode A lebih cocok untuk menunjukkan cara kerja pelacakan klasik.
+
+#### b. Cara pengambilan data sangat menentukan hasil
+
+Dari 6 pengukuran, yang paling berpengaruh bukan pilihan filter, melainkan
+bagaimana data diambil. Tiga hal yang paling terasa:
+
+| Faktor | Akibat bila dilanggar |
+|---|---|
+| Badan bergeser atau membungkuk saat 41 detik pengumpulan | sinyal tercampur gerakan badan, angka bisa meleset beberapa napas |
+| Jarak ke kamera berubah | lebar bahu berubah, sinyal ikut berubah |
+| Cahaya berubah (jendela, lampu, bayangan) | Metode A kehilangan titik, Metode B bisa gagal membaca landmark |
+
+Karena buffer berisi 41 detik data sekaligus, **satu gerakan kecil di tengah
+pengumpulan akan memengaruhi seluruh 25 detik yang dianalisis**, bukan hanya
+sesaat. Inilah sebabnya hasil uji bisa berbeda cukup jauh antar percobaan.
+
+#### c. Saran cara mengambil data
+
+Supaya hasil bisa dibandingkan dan diulang:
+
+1. **Tetap di depan kamera** selama proses berjalan, jangan menggeser kursi.
+2. Duduk tegak, punggung bersandar, bahu rileks, kedua bahu terlihat penuh.
+3. Jarak sekitar satu lengan. Kalau badan terasa sempit di layar, mundur sedikit.
+4. Cahaya dari depan atau samping. Hindari jendela tepat di belakang badan.
+5. **Jangan mengubah posisi selama 41 detik pertama** (tahap pengumpulan).
+6. Mulai menghitung napas manual **setelah** status berubah menjadi siap.
+7. Ulangi 3 kali untuk tempo yang sama, lalu ratakan. Sekali ukur tidak cukup,
+   karena satu gerakan kecil bisa menggeser hasil.
+8. Kalau angka terlihat jauh berbeda dari perkiraan, **ulangi pengukuran**
+   daripada langsung menyimpulkan alatnya salah.
+
+### 4.6 Pengaruh FPS
 
 Saat diuji, Metode B berjalan sekitar **20–21 fps** dan Metode A sekitar
 **30–40 fps dengan FPS tidak stabil**. Pertanyaannya: apakah itu merusak angka?
@@ -383,7 +460,7 @@ Yang perlu dicatat: FPS tidak mempengaruhi **ketelitian**, tetapi mempengaruhi
 napas cepat window 25 detik memuat sedikit puncak. Di situlah batasnya, bukan
 pada ketelitian hitungannya.
 
-### 4.6 Batas kemampuan yang terukur
+### 4.7 Batas kemampuan yang terukur
 
 Diuji pada sinyal dengan kebenaran yang diketahui (`tools/_uji_window_vs_app.py`):
 
@@ -487,6 +564,9 @@ sementara median tetap di bawah 0,5. Ini alasan memakai median.
 | Galat uji mandiri 2,4 (B) dan 3,5 (A) napas/menit | window 25 detik dan puncak yang bisa meleset | masih jauh dari cukup untuk dipakai sebagai alat ukur serius |
 | Metode B selalu membaca lebih rendah (bias -2,43) | dugaan: puncak hilang di awal window saat fps rendah | angka perlu dikoreksi manual bila dipakai |
 | Sampel hanya 3 pengukuran per metode, 1 orang, 1 kamera | waktu dan kesempatan terbatas | belum bisa disebut tervalidasi |
+| Metode A sangat sensitif terhadap perubahan kecil | pelacakan titik bergantung tekstur; amplitudo napas hanya sekitar 2 px | geseran badan, kerutan baju, atau bayangan bisa merusak angka |
+| Hasil sangat bergantung cara pengambilan data | buffer 41 detik sekaligus; satu gerakan memengaruhi seluruh window | angka bisa berbeda jauh antar percobaan walau orangnya sama |
+| Belum diuji pada kondisi cahaya berbeda | pengujian hanya di satu ruangan | belum diketahui batas terang atau gelapnya |
 
 Angka yang dilaporkan di sini berasal dari uji dengan kebenaran yang diketahui
 dan dari satu sesi uji manusia. **Belum ada validasi terhadap alat medis atau
@@ -504,7 +584,7 @@ karena sudah diukur.
 | Dua high-pass berurutan | HP 0,05 + HP 0,10 menghasilkan hampir sama dengan HP 0,10 saja; di pita napas bedanya hanya 0,02 sampai 0,26 dB |
 | Detrend linear | salah bentuk untuk drift yang melengkung/berhenti |
 | Moving average sebagai tahap wajib | band-pass sudah membuang jitter (MA-5 hanya −0,19 dB pada napas tercepat) |
-| Window 15–20 detik | gagal pada napas lambat (tabel 4.6) |
+| Window 15–20 detik | gagal pada napas lambat (tabel 4.7) |
 | Margin 4–6 detik | memperkecil margin menaikkan gagal 14 → 21 → 23 per 100 |
 | Cek kestabilan sebagai penjaga validitas | gerak badan 5 px: galat 2,85 RPM tapi perubahan antar-window hanya 0,29 → terlihat stabil padahal salah |
 | Cek silang FFT sebagai penjaga | 4 dari 4 kasus tumpang tindih; resolusi FFT window 25 s sekitar 2,4 RPM/bin |
@@ -555,7 +635,7 @@ menentukan isi dan bertanggung jawab atas kebenarannya.** Kalau ada pertanyaan
 saat crosscheck, penjelasannya ada pada penulis, bukan pada AI.
 
 Angka pada bagian 4 berasal dari pengukuran penulis sendiri. Angka pada bagian
-4.5, 4.6, dan 5 berasal dari skrip di `tools/` yang bisa dijalankan ulang oleh
+4.6, 4.7, dan 5 berasal dari skrip di `tools/` yang bisa dijalankan ulang oleh
 siapa pun untuk memeriksa kebenarannya.
 
 ---
